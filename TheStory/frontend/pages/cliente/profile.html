@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mi perfil</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <h1>Mi perfil</h1>
+  <div id="profile"></div>
+
+  <script>
+    fetch("http://localhost/ecommerce/backend/index.php/users")
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("profile").innerHTML = `
+          <p><b>Nombre:</b> ${data.name}</p>
+          <p><b>Email:</b> ${data.email}</p>
+          <p><b>Miembro desde:</b> ${data.created_at}</p>
+        `;
+      })
+      .catch(err => console.error(err));
+  </script>
+</body>
+</html>

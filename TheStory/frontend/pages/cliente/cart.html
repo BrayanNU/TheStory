@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Carrito</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <h1>🛒 Mi Carrito</h1>
+
+  <div id="cart-container"></div>
+
+  <div id="cart-actions" style="margin-top:20px;">
+    <button onclick="clearCart(1)">Vaciar carrito</button>
+    <button onclick="checkout()">Finalizar compra</button>
+    <a href="products.html"><button>Seguir comprando</button></a>
+  </div>
+
+  
+  <script src="../../js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script>
+    function checkout() {
+      alert("✅ Compra realizada con éxito (simulada)");
+      clearCart(1);
+    }
+  </script>
+</body>
+</html>

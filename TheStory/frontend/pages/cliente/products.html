@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ecommerce - Productos</title>
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    #products { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+    .product-card { border: 1px solid #ddd; padding: 10px; border-radius: 5px; text-align: center; }
+    .pagination { margin-top: 20px; }
+    .pagination button { margin: 0 5px; padding: 5px 10px; }
+  </style>
+</head>
+<body>
+  <h1>Catálogo de Productos</h1>
+
+  <!-- Barra de búsqueda y filtro -->
+  <div>
+    <input type="text" id="searchInput" placeholder="Buscar producto...">
+    <select id="categoryFilter">
+      <option value="">Todas las categorías</option>
+      <!-- Aquí se cargarán las categorías dinámicamente -->
+    </select>
+    <button id="searchBtn">Buscar</button>
+  </div>
+
+  <!-- Contenedor de productos -->
+  <div id="products"></div>
+
+  <!-- Paginación -->
+  <div class="pagination">
+    <button id="prevPage">Anterior</button>
+    <span id="pageInfo"></span>
+    <button id="nextPage">Siguiente</button>
+  </div>
+
+  <script>
+    const API_URL = "../controllers/productController.php";
+    let currentPage = 1;
+    let currentSearch = "";
+    let currentCategory = "";
+
+    async function fetchProducts(page = 1, search = "", category = "") {
+      let url = `${API_URL}?page=${page}&limit=6`;
+      if (search) url += `&q=${encodeURIComponent(search)}`;
+      if (category) url += `&category_id=${category}`;
+
+      const res = await fetch(url);
+      const data = await res.json();
+
+      renderProducts(data.data);
+      renderPagination(data.page, data.total_pages);
+    }
+
+    function renderProducts(products) {
+      const container = document.getElementById("products");
+      container.innerHTML = "";
+
+      if (products.length === 0) {
+        container.innerHTML = "<p>No se encontraron productos.</p>";
+        return;
+      }
+
+      products.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "product-card";
+        card.innerHTML = `
+          <h3>${p.name}</h3>
+          <p>${p.description || "Sin descripción"}</p>
+          <p><strong>$${p.price}</strong></p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderPagination(page, totalPages) {
+      document.getElementById("pageInfo").innerText = `Página ${page} de ${totalPages}`;
+      document.getElementById("prevPage").disabled = (page === 1);
+      document.getElementById("nextPage").disabled = (page === totalPages);
+    }
+
+    // Eventos
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      currentSearch = document.getElementById("searchInput").value;
+      currentCategory = document.getElementById("categoryFilter").value;
+      currentPage = 1;
+      fetchProducts(currentPage, currentSearch, currentCategory);
+    });
+
+    document.getElementById("prevPage").addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        fetchProducts(currentPage, currentSearch, currentCategory);
+      }
+    });
+
+    document.getElementById("nextPage").addEventListener("click", () => {
+      currentPage++;
+      fetchProducts(currentPage, currentSearch, currentCategory);
+    });
+
+
+    async function loadCategories() {
+  const res = await fetch("../controllers/categoryController.php");
+  const categories = await res.json();
+
+  const select = document.getElementById("categoryFilter");
+  select.innerHTML = '<option value="">Todas las categorías</option>'; // Reset
+
+  categories.forEach(cat => {
+    const option = document.createElement("option");
+    option.value = cat.id;
+    option.textContent = cat.name;
+    select.appendChild(option);
+  });
+}
+
+
+    // 🚀 Inicializar
+    // 🚀 Inicializar
+    loadCategories();
+    fetchProducts();
+
+  </script>
+</body>
+</html>
